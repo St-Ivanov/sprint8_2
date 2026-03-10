@@ -125,7 +125,6 @@ func TestGetByClient(t *testing.T) {
 	defer db.Close()
 
 	store := NewParcelStore(db)
-	parcel := getTestParcel()
 
 	parcels := []Parcel{
 		getTestParcel(),
@@ -142,7 +141,7 @@ func TestGetByClient(t *testing.T) {
 
 	// add
 	for i := 0; i < len(parcels); i++ {
-		id, err := store.Add(parcel)
+		id, err := store.Add(parcels[i])
 		require.NoError(t, err)
 		assert.NotEmpty(t, id)
 		// обновляем идентификатор добавленной у посылки
@@ -155,18 +154,13 @@ func TestGetByClient(t *testing.T) {
 	// get by client
 	storedParcels, err := store.GetByClient(client) // получите список посылок по идентификатору клиента, сохранённого в переменной client
 	require.NoError(t, err)
+	assert.Len(t, storedParcels, len(parcels))
 	// убедитесь в отсутствии ошибки
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
 
 	// check
 	for _, parcel := range storedParcels {
-		_, ok := parcelMap[parcel.Number]
-		assert.True(t, ok)
-		assert.NotEmpty(t, parcel.Number)
-		assert.NotEmpty(t, parcel.Client)
-		assert.NotEmpty(t, parcel.Status)
-		assert.NotEmpty(t, parcel.Address)
-		assert.NotEmpty(t, parcel.CreatedAt)
+		assert.Equal(t, parcel, parcelMap[parcel.Number])
 		// в parcelMap лежат добавленные посылки, ключ - идентификатор посылки, значение - сама посылка
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
